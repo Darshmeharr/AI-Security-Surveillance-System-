@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sentinel AI Surveillance</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#0b0f19;
+    color:white;
+    overflow:hidden;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    height:100vh;
+}
+
+.sidebar{
+    background:#111827;
+    padding:20px;
+    border-right:1px solid rgba(255,255,255,0.1);
+}
+
+.logo{
+    font-size:28px;
+    font-weight:bold;
+    margin-bottom:30px;
+    color:#00ffcc;
+}
+
+.menu{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.menu button{
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#1f2937;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.menu button:hover{
+    background:#00ffcc;
+    color:black;
+}
+
+.main{
+    padding:20px;
+    overflow:auto;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.status{
+    display:flex;
+    gap:15px;
+}
+
+.card{
+    background:#111827;
+    padding:15px;
+    border-radius:15px;
+    min-width:160px;
+    border:1px solid rgba(255,255,255,0.08);
+}
+
+.card h3{
+    font-size:14px;
+    color:#9ca3af;
+}
+
+.card p{
+    margin-top:10px;
+    font-size:24px;
+    color:#00ffcc;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:20px;
+}
+
+.camera-box{
+    background:#111827;
+    border-radius:20px;
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+}
+
+video{
+    width:100%;
+    border-radius:15px;
+    border:2px solid #00ffcc;
+}
+
+.alert-box{
+    background:#111827;
+    border-radius:20px;
+    padding:20px;
+}
+
+.alert{
+    background:#1f2937;
+    padding:12px;
+    margin-top:12px;
+    border-left:5px solid red;
+    border-radius:10px;
+}
+
+.live{
+    position:absolute;
+    top:30px;
+    left:30px;
+    background:red;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+    animation:blink 1s infinite;
+}
+
+@keyframes blink{
+    50%{
+        opacity:0.5;
+    }
+}
+
+.motion{
+    position:absolute;
+    border:3px solid red;
+    width:150px;
+    height:120px;
+    top:120px;
+    left:200px;
+    display:none;
+}
+
+.logs{
+    margin-top:20px;
+}
+
+.log{
+    background:#1f2937;
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.footer{
+    margin-top:20px;
+    text-align:center;
+    color:#6b7280;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="sidebar">
+        <div class="logo">Sentinel AI</div>
+
+        <div class="menu">
+            <button>Dashboard</button>
+            <button>Cameras</button>
+            <button>AI Detection</button>
+            <button>Threat Logs</button>
+            <button>Settings</button>
+        </div>
+    </div>
+
+    <div class="main">
+
+        <div class="topbar">
+            <h1>AI Security Surveillance System</h1>
+
+            <div class="status">
+
+                <div class="card">
+                    <h3>Cameras Active</h3>
+                    <p>04</p>
+                </div>
+
+                <div class="card">
+                    <h3>Threat Level</h3>
+                    <p id="threat">LOW</p>
+                </div>
+
+                <div class="card">
+                    <h3>Motion Events</h3>
+                    <p id="motions">0</p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="grid">
+
+            <div class="camera-box">
+
+                <div class="live">LIVE</div>
+
+                <video id="video" autoplay muted></video>
+
+                <div class="motion" id="motionBox"></div>
+
+            </div>
+
+            <div class="alert-box">
+
+                <h2>Security Alerts</h2>
+
+                <div id="alerts"></div>
+
+                <div class="logs">
+                    <h2>System Logs</h2>
+
+                    <div class="log">
+                        AI Surveillance Activated
+                    </div>
+
+                    <div class="log">
+                        Camera Feed Connected
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="footer">
+            Sentinel AI Surveillance © 2026
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const video = document.getElementById("video");
+const motionBox = document.getElementById("motionBox");
+const alerts = document.getElementById("alerts");
+const motions = document.getElementById("motions");
+const threat = document.getElementById("threat");
+
+let motionCount = 0;
+
+navigator.mediaDevices.getUserMedia({
+    video:true
+})
+.then(stream=>{
+    video.srcObject = stream;
+})
+.catch(err=>{
+    alert("Camera access denied");
+});
+
+function createAlert(message){
+
+    const div = document.createElement("div");
+    div.classList.add("alert");
+
+    const time = new Date().toLocaleTimeString();
+
+    div.innerHTML = `
+        <strong>${message}</strong><br>
+        <small>${time}</small>
+    `;
+
+    alerts.prepend(div);
+}
+
+function simulateMotion(){
+
+    const detected = Math.random() > 0.6;
+
+    if(detected){
+
+        motionBox.style.display = "block";
+
+        motionBox.style.top =
+            Math.random()*250 + "px";
+
+        motionBox.style.left =
+            Math.random()*400 + "px";
+
+        motionCount++;
+
+        motions.innerText = motionCount;
+
+        threat.innerText = "HIGH";
+        threat.style.color = "red";
+
+        createAlert("⚠ Motion Detected");
+
+        const beep = new Audio(
+            "https://actions.google.com/sounds/v1/alarms/beep_short.ogg"
+        );
+
+        beep.play();
+
+    }else{
+
+        motionBox.style.display = "none";
+
+        threat.innerText = "LOW";
+        threat.style.color = "#00ffcc";
+    }
+}
+
+setInterval(simulateMotion,3000);
+</script>
+
+</body>
+</html>
